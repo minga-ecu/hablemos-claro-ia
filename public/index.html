@@ -52,10 +52,6 @@ h1 .ia { color: var(--red); }
 .star { width: 34px; height: 34px; flex: none; display: block; }
 .star svg { width: 100%; height: 100%; display: block; }
 .promise { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.lang { margin-left: auto; display: inline-flex; border: 1.5px solid var(--line); border-radius: var(--sketch); overflow: hidden; }
-.lg { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border: none; background: var(--card); color: var(--ink); cursor: pointer; }
-.lg[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.loading { color: var(--muted); font-style: italic; margin: 0; }
 .pill { font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border: 1.5px solid var(--line); border-radius: var(--sketch); background: var(--card); }
 .pill.g { background: #e5f3ea; } .pill.y { background: #fdf3cf; } .pill.l { background: var(--lav-wash); }
 .scarf { height: 8px; background: var(--scarf); border-radius: 2px; opacity: 0.9; }
@@ -204,10 +200,6 @@ footer strong { color: var(--ink); }
     </div>
     <div class="promise">
       <span class="pill g" id="pill1">100% anónima</span><span class="pill y" id="pill2">Gratis</span><span class="pill l" id="pill3">Sin registro</span>
-      <div class="lang" role="group" aria-label="Idioma / Shimi">
-        <button type="button" class="lg" id="langEs" aria-pressed="true">Español</button>
-        <button type="button" class="lg" id="langQu" aria-pressed="false">Kichwa</button>
-      </div>
     </div>
     <div class="progress" aria-label="Tu progreso">
       <span class="feathers" id="feathers">0 plumas</span>
@@ -337,7 +329,7 @@ const STARTERS = [
   "Ando con full ansiedad por los exámenes de la U",
 ];
 
-// Interface text. The Kichwa strings are a first draft and need review by a native speaker.
+// Interface text.
 const T = {
   es: {
     byline: "una iniciativa de <b>MINGA</b> · IA para resolver problemas sociales",
@@ -357,45 +349,22 @@ const T = {
     noChat: "El chat necesita abrirse dentro de Claude para funcionar. Mientras tanto puedes jugar en **Retos**.\n\nEmergencias: **ECU 911** · Salud mental: **Línea 171**.",
     lang: "IDIOMA DE ESTA CONVERSACIÓN: español de Ecuador.",
   },
-  qu: {
-    byline: "<b>MINGA</b> ruraska · llakikunata allichinkapak IA",
-    pill1: "Shutita mana mañanchikchu", pill2: "Mana kullkiwan", pill3: "Mana killkachirinachu",
-    tabChat: "Tapuy", tabRetos: "Pukllaykuna", send: "Kachay", placeholder: "Ama manchashpa tapuy",
-    foot: "Hampik runata mana rantinchu. Llakipi: <strong>ECU 911</strong> · Shunku allikaypak: <strong>Línea 171</strong>",
-    reset: "Tukuyta pichashpa kallarina", who: "Hablemos Claro", typing: "Killkacun…",
-    feathers: n => n + " patpa", levels: ["Uchilla urpi", "Yachana munak urpi", "Yachak urpi", "Hatun yachak urpi"], up: l => "Kunanka " + l + " kanki!",
-    plus: n => "+" + n + " patpa",
-    welcome: "**Imanalla, mashi!** Ñukaka **Hablemos Claro IA** kani, MINGA ruraska. Kaypika ukhu kawsaymanta, killa yawarmanta, ari nina munaymanta (consentimiento), shunkumanta, copa menstrualmantapash tapuy ushanki.\n\n**Shutita mana mañanchikchu, kullkipash mana kanchu.** Kay pankaka rimashkataka mana wakaychinchu. Uchillata, alli intindinkapak kutichini, OMS, UNICEF, ONU Mujeres, MSP willaykunawan.\n\nTapushpa, **Pukllaykunapi** pukllashpapash **patpakunata** mishanki. Imamanta rimasha ninki?",
-    testMe: "Yachashkata rikuchiy (+10)", building: "Pukllayta rurakun…", quick: "Utka pukllay · +10 patpa",
-    right: "Alli!", wrong: "Ñallami…", source: "Willay pukyu",
-    retosTitle: "Pukllaykuna: llullachu, shinachu?", retosIntro: "Tukuy yachaypak 3 tapuykuna tiyan. Alli kutichishkamanta 10 patpata, tukuchishpaka shuk unanchata mishanki.",
-    myth: "Llulla", fact: "Shinami", kicker: "Llullachu, shinachu?", badgesTitle: "Ñuka unanchakuna",
-    topicNew: "3 tapuykuna · +30 patpa", topicDone: n => "Unancha mishashka · " + n + "/3",
-    back: "← Pukllaykunaman tikray", step: i => i + " tapuy, 3 tapuymanta", next: "Katik →", finish: "Tukuchiy",
-    noChat: "Kay rimanaka Claude ukupi paskashpalla llamkan. Chaykamaka **Pukllaykunapi** pukllay ushanki.\n\nLlakipi: **ECU 911** · Shunku allikaypak: **Línea 171**.",
-    lang: "IDIOMA DE ESTA CONVERSACIÓN: kichwa unificado del Ecuador. Responde SIEMPRE en kichwa con frases simples; si una palabra técnica no tiene equivalente común, ponla en español entre paréntesis. Escribe las etiquetas 'Dato clave:' y 'Fuentes:' en español.",
-  },
 };
 const LEVEL_PTS = [0, 40, 120, 250];
 
-// Per-viewer storage: progress, chosen language, cached Kichwa translation of the quizzes
-const KEY = "hablemos-claro-progreso", LKEY = "hablemos-claro-idioma", QKEY = "hablemos-claro-kichwa-v1";
+// Per-viewer storage: progress
+const KEY = "hablemos-claro-progreso";
 function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 let prog = { pts: 0, done: {} };
 const saved = load(KEY); if (saved && typeof saved.pts === "number") prog = saved;
-let lang = load(LKEY) === "qu" ? "qu" : "es";
-let quContent = load(QKEY);   // {starters:[...], topics:[{name,badge,qs:[{s,e}]}]}
-let quLoading = false;
-const L = () => T[lang];
+const lang = "es";
+// Limpia lo que guardaba la versión anterior (idioma y traducción al kichwa)
+try { localStorage.removeItem("hablemos-claro-idioma"); localStorage.removeItem("hablemos-claro-kichwa-v1"); } catch {}
+const L = () => T.es;
 function save() { store(KEY, prog); }
 
-function topic(i) {
-  const t = TOPICS[i], k = lang === "qu" && quContent && quContent.topics && quContent.topics[i];
-  if (!k) return t;
-  return { ...t, name: k.name || t.name, badge: k.badge || t.badge, qs: t.qs.map((q, j) => ({ ...q, s: (k.qs && k.qs[j] && k.qs[j].s) || q.s, e: (k.qs && k.qs[j] && k.qs[j].e) || q.e })) };
-}
-function starterList() { return lang === "qu" && quContent && Array.isArray(quContent.starters) ? quContent.starters.map(String) : STARTERS; }
+function topic(i) { return TOPICS[i]; }
 
 function levelOf(p) { let i = 0; LEVEL_PTS.forEach((v, j) => { if (p >= v) i = j; }); return i; }
 function renderProg() {
@@ -471,9 +440,7 @@ function starters() {
   document.getElementById("starters")?.remove();
   if (turns.length) return;
   const wrap = document.createElement("div"); wrap.className = "starters"; wrap.id = "starters";
-  if (lang === "qu" && !quContent) {
-    wrap.innerHTML = `<p class="loading">${quLoading ? "Kichwaman tikrachikun…" : ""}</p>`;
-  } else for (const s of starterList()) {
+  for (const s of STARTERS) {
     const b = document.createElement("button"); b.type = "button"; b.className = "starter"; b.textContent = s;
     b.onclick = () => ask(s); wrap.appendChild(b);
   }
@@ -572,28 +539,10 @@ async function ask(text) {
   }
 }
 
-// Kichwa content for the quizzes and starter questions, translated once and kept on this device
-async function loadKichwa() {
-  if (quContent || quLoading) return;
-  const sample = await samplePromise; if (!sample) return;
-  quLoading = true; starters(); if (!document.getElementById("viewRetos").hidden) renderRetos();
-  const bundle = { starters: STARTERS, topics: TOPICS.map(t => ({ name: t.name, badge: t.badge, qs: t.qs.map(x => ({ s: x.s, e: x.e })) })) };
-  try {
-    const r = await post("/api/kichwa", { bundle });
-    if (r && Array.isArray(r.topics) && r.topics.length === TOPICS.length && Array.isArray(r.starters)) { quContent = r; store(QKEY, r); }
-  } catch (e) {
-    if (e && e.code !== "cancelled") notice("No se pudieron traducir los retos al kichwa. Se muestran en español.");
-  } finally {
-    quLoading = false;
-    if (lang === "qu") { starters(); if (!document.getElementById("viewRetos").hidden) renderRetos(); }
-  }
-}
-
 // Retos
 const retos = document.getElementById("retos");
 function renderRetos() {
-  retos.innerHTML = `<h2>${esc(L().retosTitle)}</h2><p class="intro">${esc(L().retosIntro)}</p>` +
-    (lang === "qu" && !quContent && quLoading ? `<p class="loading">Kichwaman tikrachikun… (traduciendo al kichwa)</p>` : "");
+  retos.innerHTML = `<h2>${esc(L().retosTitle)}</h2><p class="intro">${esc(L().retosIntro)}</p>`;
   const grid = document.createElement("div"); grid.className = "grid";
   TOPICS.forEach((_, i) => {
     const t = topic(i), d = prog.done[t.id];
@@ -638,28 +587,6 @@ function playTopic(ti) {
   step();
 }
 
-// Language
-function applyLang() {
-  const s = L();
-  document.documentElement.lang = lang === "qu" ? "qu" : "es";
-  document.getElementById("byline").innerHTML = s.byline;
-  for (const id of ["pill1", "pill2", "pill3", "tabChat", "tabRetos", "send", "reset"]) document.getElementById(id).textContent = s[id];
-  document.getElementById("foot").innerHTML = s.foot;
-  q.placeholder = s.placeholder;
-  document.getElementById("langEs").setAttribute("aria-pressed", lang === "es");
-  document.getElementById("langQu").setAttribute("aria-pressed", lang === "qu");
-  renderProg();
-}
-function setLang(l) {
-  if (busy || l === lang) return;
-  lang = l; store(LKEY, l);
-  applyLang(); startChat();
-  if (!document.getElementById("viewRetos").hidden) renderRetos();
-  if (l === "qu") loadKichwa();
-}
-document.getElementById("langEs").onclick = () => setLang("es");
-document.getElementById("langQu").onclick = () => setLang("qu");
-
 // Tabs
 const tabChat = document.getElementById("tabChat"), tabRetos = document.getElementById("tabRetos");
 function show(which) {
@@ -678,9 +605,8 @@ document.getElementById("reset").onclick = () => {
   prog = { pts: 0, done: {} }; save(); renderProg(); startChat(); show("chat");
 };
 document.getElementById("headStar").innerHTML = ICONS.star;
-applyLang();
+renderProg();
 startChat();
-if (lang === "qu") loadKichwa();
 </script>
 </body>
 </html>
